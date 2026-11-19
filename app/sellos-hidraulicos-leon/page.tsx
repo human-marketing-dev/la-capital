@@ -10,6 +10,12 @@ import { LocalBranches } from "../components/sections/LocalBranches";
 import { ClosingCta } from "../components/sections/ClosingCta";
 import { SiteFooter } from "../components/sections/SiteFooter";
 import { WhatsAppWidget } from "../components/landing/WhatsAppWidget";
+import { HubspotLeadCard } from "../components/HubspotLeadCard";
+import {
+  HUBSPOT_PORTAL_ID,
+  HUBSPOT_REGION,
+  LANDING_FORM_ID,
+} from "../lib/hubspot";
 import {
   WHATSAPP_E164,
   PHONE_LEON_DISPLAY,
@@ -44,6 +50,15 @@ const LEON_STATS = [
   { value: "Sucursal", label: "en León" },
 ];
 
+/* Formulario de HubSpot de esta landing (ver app/lib/hubspot.ts). Reemplaza
+   a LeadForm en el hero y en el CTA de cierre; cada instancia recibe su
+   propio formInstanceId porque es el mismo formId dos veces en la página. */
+const HUBSPOT = {
+  portalId: HUBSPOT_PORTAL_ID,
+  region: HUBSPOT_REGION,
+  formId: LANDING_FORM_ID["/sellos-hidraulicos-leon"],
+} as const;
+
 export default function LeonLanding() {
   return (
     <>
@@ -53,6 +68,7 @@ export default function LeonLanding() {
       />
       <main>
         <Hero
+          form={<HubspotLeadCard {...HUBSPOT} variant="hero" />}
           eyebrow="Sellos industriales · hidráulicos · neumáticos · empaques · retenes · o-rings en León"
           titleLead="Sellos hidráulicos en León: el que tu equipo necesita,"
           subtitle="Más de 45,000 sellos industriales de marcas premium, listos para entregar en León. Cotización con asesoría técnica, sin compromiso. Y si tu medida es especial, también la fabricamos."
@@ -70,6 +86,7 @@ export default function LeonLanding() {
           branches={LEON_BRANCHES}
         />
         <ClosingCta
+          form={<HubspotLeadCard {...HUBSPOT} variant="cta" />}
           title="¿Listo para resolver tu sellado en León? Cotiza ahora."
           subtitle="Envíanos tu número de parte, medidas o aplicación y te respondemos con asesoría técnica. O visita nuestra sucursal."
           phoneDisplay={PHONE_LEON_DISPLAY}

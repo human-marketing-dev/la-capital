@@ -10,6 +10,12 @@ import { LocalBranches } from "../components/sections/LocalBranches";
 import { ClosingCta } from "../components/sections/ClosingCta";
 import { SiteFooter } from "../components/sections/SiteFooter";
 import { WhatsAppWidget } from "../components/landing/WhatsAppWidget";
+import { HubspotLeadCard } from "../components/HubspotLeadCard";
+import {
+  HUBSPOT_PORTAL_ID,
+  HUBSPOT_REGION,
+  LANDING_FORM_ID,
+} from "../lib/hubspot";
 import {
   WHATSAPP_E164,
   PHONE_SALTILLO_DISPLAY,
@@ -42,6 +48,15 @@ const SALTILLO_STATS = [
   { value: "Sucursal", label: "en Saltillo" },
 ];
 
+/* Formulario de HubSpot de esta landing (ver app/lib/hubspot.ts). Reemplaza
+   a LeadForm en el hero y en el CTA de cierre; cada instancia recibe su
+   propio formInstanceId porque es el mismo formId dos veces en la página. */
+const HUBSPOT = {
+  portalId: HUBSPOT_PORTAL_ID,
+  region: HUBSPOT_REGION,
+  formId: LANDING_FORM_ID["/sellos-hidraulicos-saltillo"],
+} as const;
+
 export default function SaltilloLanding() {
   return (
     <>
@@ -51,6 +66,7 @@ export default function SaltilloLanding() {
       />
       <main>
         <Hero
+          form={<HubspotLeadCard {...HUBSPOT} variant="hero" />}
           eyebrow="Sellos industriales · hidráulicos · neumáticos · empaques · retenes · o-rings en Saltillo"
           titleLead="Sellos hidráulicos en Saltillo: el que tu equipo necesita,"
           subtitle="Más de 45,000 sellos industriales de marcas premium, listos para entregar en Saltillo. Cotización con asesoría técnica, sin compromiso. Y si tu medida es especial, también la fabricamos."
@@ -68,6 +84,7 @@ export default function SaltilloLanding() {
           branches={SALTILLO_BRANCHES}
         />
         <ClosingCta
+          form={<HubspotLeadCard {...HUBSPOT} variant="cta" />}
           title="¿Listo para resolver tu sellado en Saltillo? Cotiza ahora."
           subtitle="Envíanos tu número de parte, medidas o aplicación y te respondemos con asesoría técnica. O visita nuestra sucursal."
           phoneDisplay={PHONE_SALTILLO_DISPLAY}

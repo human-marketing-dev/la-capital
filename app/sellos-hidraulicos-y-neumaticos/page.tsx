@@ -10,6 +10,12 @@ import { CoverageSlider } from "../components/sections/CoverageSlider";
 import { ClosingCta } from "../components/sections/ClosingCta";
 import { SiteFooter } from "../components/sections/SiteFooter";
 import { WhatsAppWidget } from "../components/landing/WhatsAppWidget";
+import { HubspotLeadCard } from "../components/HubspotLeadCard";
+import {
+  HUBSPOT_PORTAL_ID,
+  HUBSPOT_REGION,
+  LANDING_FORM_ID,
+} from "../lib/hubspot";
 import { WHATSAPP_E164, WA_MESSAGES } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -24,20 +30,31 @@ export const metadata: Metadata = {
    here (see next.config.ts). Block order:
    header · hero+form · trust bar · productos/catálogo · ¿por qué elegir La Capital?
    (con respaldo de calidad inline) · industrias (slider) · nuestros clientes (logos) ·
-   sucursales (slider) · CTA cierre+form · footer. Plus floating WhatsApp. */
+   sucursales (slider) · CTA cierre+form · footer. Plus floating WhatsApp.
+
+   FORMULARIOS: HubSpot en las dos tarjetas (hero y CTA de cierre), vía el slot
+   `form` que ya exponían <Hero> y <ClosingCta>. Desde 2026-11-19 TODAS las
+   landings hacen lo mismo, cada una con su propio formId (app/lib/hubspot.ts),
+   así que los leads los recibe HubSpot y ya no Brevo ni el Google Sheet. */
+const HUBSPOT = {
+  portalId: HUBSPOT_PORTAL_ID,
+  region: HUBSPOT_REGION,
+  formId: LANDING_FORM_ID["/sellos-hidraulicos-y-neumaticos"],
+} as const;
+
 export default function GeneralLanding() {
   return (
     <>
       <SiteHeader />
       <main>
-        <Hero />
+        <Hero form={<HubspotLeadCard {...HUBSPOT} variant="hero" />} />
         <TrustBar />
         <Products />
         <Pillars />
         <Industries />
         <ClientLogos />
         <CoverageSlider />
-        <ClosingCta />
+        <ClosingCta form={<HubspotLeadCard {...HUBSPOT} variant="cta" />} />
       </main>
       <SiteFooter />
       <WhatsAppWidget

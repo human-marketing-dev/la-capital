@@ -11,7 +11,12 @@ import { ClientLogos } from "../components/sections/ClientLogos";
 import { ClosingCta } from "../components/sections/ClosingCta";
 import { SiteFooter } from "../components/sections/SiteFooter";
 import { WhatsAppWidget } from "../components/landing/WhatsAppWidget";
-import { FabricacionForm } from "../components/FabricacionForm";
+import { HubspotLeadCard } from "../components/HubspotLeadCard";
+import {
+  HUBSPOT_PORTAL_ID,
+  HUBSPOT_REGION,
+  LANDING_FORM_ID,
+} from "../lib/hubspot";
 import { Button } from "../components/Button";
 import { WhatsAppIcon } from "../components/icons";
 import {
@@ -61,6 +66,20 @@ const G2_PILLARS = [
   },
 ];
 
+/* Formulario de HubSpot de fabricación (ver app/lib/hubspot.ts). Sustituye al
+   formulario nativo: tiene sus mismos campos propios — "Describe tu sello"
+   (message) y el adjunto (archivo_de_cotizacion) — y `formType` activa el
+   accept + el límite de 3 MB, además de la analítica con `describe`. */
+const HUBSPOT = {
+  portalId: HUBSPOT_PORTAL_ID,
+  region: HUBSPOT_REGION,
+  formId: LANDING_FORM_ID["/fabricacion-de-sellos-hidraulicos"],
+  formType: "fabricacion",
+  badge: "Cotiza tu fabricación",
+  headline:
+    "Envíanos tu sello a fabricar y te cotizamos con asesoría de ingeniería.",
+} as const;
+
 export default function FabricacionLanding() {
   return (
     <>
@@ -83,7 +102,7 @@ export default function FabricacionLanding() {
               Cotizar mi sello a medida
             </Button>
           }
-          form={<FabricacionForm variant="hero" />}
+          form={<HubspotLeadCard {...HUBSPOT} variant="hero" />}
         />
         <TrustBar stats={G2_STATS} />
         <Proceso />
@@ -120,7 +139,7 @@ export default function FabricacionLanding() {
               </Button>
             </>
           }
-          form={<FabricacionForm variant="cta" />}
+          form={<HubspotLeadCard {...HUBSPOT} variant="cta" />}
         />
       </main>
       <SiteFooter />

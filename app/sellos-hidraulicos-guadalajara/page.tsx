@@ -10,6 +10,12 @@ import { LocalBranches } from "../components/sections/LocalBranches";
 import { ClosingCta } from "../components/sections/ClosingCta";
 import { SiteFooter } from "../components/sections/SiteFooter";
 import { WhatsAppWidget } from "../components/landing/WhatsAppWidget";
+import { HubspotLeadCard } from "../components/HubspotLeadCard";
+import {
+  HUBSPOT_PORTAL_ID,
+  HUBSPOT_REGION,
+  LANDING_FORM_ID,
+} from "../lib/hubspot";
 import {
   WHATSAPP_E164,
   PHONE_GDL_DISPLAY,
@@ -49,6 +55,15 @@ const GDL_STATS = [
   { value: "2", label: "Sucursales en Guadalajara" },
 ];
 
+/* Formulario de HubSpot de esta landing (ver app/lib/hubspot.ts). Reemplaza
+   a LeadForm en el hero y en el CTA de cierre; cada instancia recibe su
+   propio formInstanceId porque es el mismo formId dos veces en la página. */
+const HUBSPOT = {
+  portalId: HUBSPOT_PORTAL_ID,
+  region: HUBSPOT_REGION,
+  formId: LANDING_FORM_ID["/sellos-hidraulicos-guadalajara"],
+} as const;
+
 export default function GuadalajaraLanding() {
   return (
     <>
@@ -58,6 +73,7 @@ export default function GuadalajaraLanding() {
       />
       <main>
         <Hero
+          form={<HubspotLeadCard {...HUBSPOT} variant="hero" />}
           eyebrow="Sellos industriales · hidráulicos · neumáticos · empaques · retenes · o-rings en Guadalajara"
           titleLead="Sellos hidráulicos en Guadalajara: el que tu equipo necesita,"
           subtitle="Más de 45,000 sellos industriales de marcas premium, listos para entregar en Guadalajara. Cotización con asesoría técnica, sin compromiso. Y si tu medida es especial, también la fabricamos."
@@ -75,6 +91,7 @@ export default function GuadalajaraLanding() {
           branches={GDL_BRANCHES}
         />
         <ClosingCta
+          form={<HubspotLeadCard {...HUBSPOT} variant="cta" />}
           title="¿Listo para resolver tu sellado en Guadalajara? Cotiza ahora."
           subtitle="Envíanos tu número de parte, medidas o aplicación y te respondemos con asesoría técnica. O visita cualquiera de nuestras dos sucursales."
           phoneDisplay={PHONE_GDL_DISPLAY}

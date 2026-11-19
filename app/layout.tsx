@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Script from "next/script";
 import { Oswald, Barlow } from "next/font/google";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { TrackingInit } from "./components/TrackingInit";
@@ -54,6 +55,14 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <TrackingInit />
         </Suspense>
+        {/* HubSpot tracking code (portal 51558966, na1). Site-wide, so HubSpot
+            can attribute the source of the leads its forms capture. Independent
+            of GTM — both run side by side and neither feeds the other. */}
+        <Script
+          id="hs-script-loader"
+          src="https://js.hs-scripts.com/51558966.js"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
