@@ -10,12 +10,7 @@ import {
   ATTACHMENT_MAX_LABEL,
   ATTACHMENT_MIME_TYPES,
 } from "../lib/leads";
-import {
-  normalizeEmail,
-  normalizePhoneMX,
-  pushEvent,
-  sha256,
-} from "../lib/tracking";
+import { pushLead } from "../lib/tracking";
 
 /* HubSpot form (legacy editor) embedded for the national landing. `css: ""`
    disables HubSpot's own stylesheet so the markup inherits the site's look —
@@ -162,35 +157,16 @@ export function HubspotForm({
 
       const sent = { ...values.current, ...valuesFromSubmission(data) };
 
-      /* Hashing is async, but this callback must stay synchronous — returning a
-         Promise to the embed is not part of its contract. Fire and forget, with
-         its own catch so a rejection never surfaces as an unhandled error. */
-      void (async () => {
-        // Same shape as LeadForm's payload — pushEvent appends the persisted
-        // attribution (utm_*, gclid, fbclid) on its own.
-        const telefono = sent[FIELD_PHONE] ?? "";
-        const correo = sent[FIELD_EMAIL] ?? "";
-        /* Same parameters the native forms pushed, with one addition: HubSpot
-           splits the old "Nombre completo" into firstname + lastname, so the
-           surname travels in its own `apellido` key. The third key keeps each
-           form's own meaning — `sello` for the catalog forms, `describe` for
-           fabricación, exactly as LeadForm and FabricacionForm did. */
-        const gl: Record<string, unknown> = {
-          nombre: sent[FIELD_FIRSTNAME] ?? "",
-          apellido: sent[FIELD_LASTNAME] ?? "",
-          empresa: sent[FIELD_COMPANY] ?? "",
-          ...(formType === "fabricacion"
-            ? { describe: sent[FIELD_MESSAGE] ?? "" }
-            : { sello: sent[FIELD_SELLO] ?? "" }),
-          sha256_phone_number: telefono
-            ? await sha256(normalizePhoneMX(telefono))
-            : "",
-        };
-        if (correo) {
-          gl.sha256_email_address = await sha256(normalizeEmail(correo));
-        }
-        pushEvent("generate_lead", gl);
-      })().catch((err) => {
+      values.current = {};
+      // Keep the HubSpot callback synchronous while SHA-256 runs.
+      void pushLead(sent[FIELD_EMAIL] ?? "", sent[FIELD_PHONE] ?? "", {
+        nombre: sent[FIELD_FIRSTNAME] ?? "",
+        apellido: sent[FIELD_LASTNAME] ?? "",
+        empresa: sent[FIELD_COMPANY] ?? "",
+        ...(formType === "fabricacion"
+          ? { describe: sent[FIELD_MESSAGE] ?? "" }
+          : { sello: sent[FIELD_SELLO] ?? "" }),
+      }).catch((err) => {
         console.error("[hubspot] no se pudo registrar generate_lead", err);
       });
     } catch (err) {

@@ -4,10 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import {
   PERSIST_KEYS,
-  normalizeEmail,
-  normalizePhoneMX,
-  pushEvent,
-  sha256,
+  pushLead,
   usePersistedAttribution,
 } from "../lib/tracking";
 import {
@@ -122,18 +119,11 @@ export function FabricacionForm({
       }
       // Fire generate_lead only on a real send — payload identical to before.
       if (!data.skipped) {
-        const gl: Record<string, unknown> = {
+        await pushLead(correo, telefono, {
           nombre: String(fd.get("nombre") ?? ""),
           empresa: String(fd.get("empresa") ?? ""),
           describe: String(fd.get("describe") ?? ""),
-          sha256_phone_number: telefono
-            ? await sha256(normalizePhoneMX(telefono))
-            : "",
-        };
-        if (correo) {
-          gl.sha256_email_address = await sha256(normalizeEmail(correo));
-        }
-        pushEvent("generate_lead", gl);
+        });
       }
       setStatus("success");
     } catch {

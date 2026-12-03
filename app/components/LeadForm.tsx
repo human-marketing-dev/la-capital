@@ -4,10 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import {
   PERSIST_KEYS,
-  normalizeEmail,
-  normalizePhoneMX,
-  pushEvent,
-  sha256,
+  pushLead,
   usePersistedAttribution,
 } from "../lib/tracking";
 import { SELLO_OPTIONS, origenForPath } from "../lib/leads";
@@ -74,18 +71,11 @@ export function LeadForm({ variant = "hero" }: { variant?: "hero" | "cta" }) {
       // Fire generate_lead only on a real send (not the honeypot skip). Keep the
       // payload byte-for-byte identical to what GTM already consumes.
       if (!data.skipped) {
-        const gl: Record<string, unknown> = {
+        await pushLead(correo, telefono, {
           nombre: String(fd.get("nombre") ?? ""),
           empresa: String(fd.get("empresa") ?? ""),
           sello: String(fd.get("sello") ?? ""),
-          sha256_phone_number: telefono
-            ? await sha256(normalizePhoneMX(telefono))
-            : "",
-        };
-        if (correo) {
-          gl.sha256_email_address = await sha256(normalizeEmail(correo));
-        }
-        pushEvent("generate_lead", gl);
+        });
       }
       setStatus("success");
     } catch {
